@@ -1,35 +1,96 @@
+
 #include<bits/stdc++.h>
+#define ll long long
 using namespace std;
-struct node{ //khai bao cau truc node (moi node la 1 nut trong cay np)
-	char d;	//d luu ky tu cua node
-	node *l=NULL, *r=NULL; //l,r tro den node con ben trai, phai
-	node(char d){ //ham khoi tao node, nhan vao 1 ky tu d
-		this->d=d; //gan ky tu truyen vao bien d cua node
-	}
+
+// Khai báo cấu trúc Node (mỗi node là một nút trong cây nhị phân)
+struct node{
+    char d;              // d lưu ký tự của node: toán hạng hoặc toán tử
+    node *l = NULL;      // Con trỏ l trỏ đến node con bên trái
+    node *r = NULL;      // Con trỏ r trỏ đến node con bên phải
+
+    // Hàm khởi tạo node, nhận vào một ký tự d
+    node(char d){
+        this->d = d;     // Gán ký tự truyền vào cho biến d của node
+    }
 };
 
-void inOrder(node *root){ //ham duyet cay, trai->goc->phai
-	if(root==NULL) return;	//node hien tai ko ton tai->dung
-	inOrder(root->l);	//duyet toan bo cay con ben trai
-	cout<<root->d;	//in gia tri cua node hien tai (node goc)
-	inOrder(root->r); //duyet toan bo cay con ben phai
+// Hàm duyệt cây theo thứ tự giữa (Inorder Traversal)
+// Quy tắc: Trái -> Gốc -> Phải
+void inOrder(node *root){
+
+    // Nếu node hiện tại không tồn tại thì dừng đệ quy
+    if(root == NULL) return;
+
+    // Bước 1: Duyệt toàn bộ cây con bên trái trước
+    inOrder(root->l);
+
+    // Bước 2: In giá trị của node hiện tại (node gốc)
+    cout << root->d;
+
+    // Bước 3: Duyệt toàn bộ cây con bên phải
+    inOrder(root->r);
 }
+
 int main(){
-	int t; cin>>t;
-	while(t--){
-		string s; cin>>s;
-		stack<node*> st;
-		for(char c:s){ //duyet ll tung ky tu
-			if(isalpha(c)) //neu c la chu cai -> c la toan hang
-				st.push(new node(c)); //tao node moi chua toan hang c->dua vao
-			else{	//neu c ko phai toan hang->c la toan tu
-				node *sign =new node(c);	//tao node moi
-				sign->r=st.top(); st.pop();
-				sign->l=st.top(); st.pop();
-				st.push(sign);	
-			}
-		}
-		inOrder(st.top());
-		cout<<endl;
-	}
+
+    // Nhập số lượng bộ test
+    int t;
+    cin >> t;
+
+    // Lặp qua từng bộ test
+    while(t--){
+
+        // Nhập biểu thức hậu tố (Postfix Expression)
+        string s;
+        cin >> s;
+
+        // Khai báo stack lưu địa chỉ các node của cây
+        // Mỗi phần tử trong stack là một con trỏ node*
+        stack<node*> st;
+
+        // Duyệt lần lượt từng ký tự trong biểu thức hậu tố
+        for(char c : s){
+
+            // Nếu c là chữ cái thì coi c là toán hạng
+            if(isalpha(c))
+
+                // Tạo node mới chứa toán hạng c rồi đưa vào stack
+                st.push(new node(c));
+
+            // Nếu không phải chữ cái thì coi c là toán tử (+, -, *, /...)
+            else{
+
+                // Tạo node mới chứa toán tử c
+                node *sign = new node(c);
+
+                // Lấy phần tử trên cùng của stack làm cây con bên phải
+                // Vì trong biểu thức hậu tố, toán hạng bên phải
+                // được đưa vào stack sau toán hạng bên trái
+                sign->r = st.top();
+
+                // Xóa node vừa lấy ra khỏi stack
+                st.pop();
+
+                // Lấy phần tử tiếp theo làm cây con bên trái
+                sign->l = st.top();
+
+                // Xóa node vừa lấy ra khỏi stack
+                st.pop();
+
+                // Đưa node toán tử (đã có 2 cây con)
+                // trở lại stack để tiếp tục xây dựng cây
+                st.push(sign);
+            }
+        }
+
+        // Sau khi duyệt hết biểu thức hậu tố,
+        // stack chỉ còn một node duy nhất: node gốc của cây biểu thức
+
+        // Duyệt cây theo thứ tự giữa để đưa ra biểu thức trung tố
+        inOrder(st.top());
+
+        // Xuống dòng sau mỗi bộ test
+        cout << endl;
+    }
 }
